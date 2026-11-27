@@ -14,10 +14,11 @@ import {
     Screen,
     recorderStyles as styles,
 } from "@/components/RecorderUI";
-import { palette } from "@/constants/theme";
+import { borders, palette } from "@/constants/theme";
 import { useRecorder } from "@/hooks/useRecorder";
 import { formatDuration } from "@/utils/formatDuration";
 
+//Recording section screen .
 export default function RecordScreen() {
   const {
     phase,
@@ -34,6 +35,7 @@ export default function RecordScreen() {
     phase !== "idle" && phase !== "finished",
   );
 
+  //UseEffect section
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(() => {
@@ -140,6 +142,7 @@ export default function RecordScreen() {
   );
 }
 
+// stylin section
 const local = StyleSheet.create({
   content: {
     gap: 20,
@@ -158,7 +161,7 @@ const local = StyleSheet.create({
   indicator: {
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: borders.radiusPill,
     backgroundColor: palette.border,
   },
   live: {

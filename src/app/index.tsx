@@ -8,10 +8,10 @@ import {
     Screen,
     recorderStyles as styles,
 } from "@/components/RecorderUI";
-import { palette } from "@/constants/theme";
 import { RenameModal } from "@/components/RenameModal";
 import { SearchBar } from "@/components/SearchBar";
 import { VoiceNoteCard } from "@/components/VoiceNoteCard";
+import { borders, cardSurface, palette } from "@/constants/theme";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useVoiceNotes } from "@/hooks/useVoiceNotes";
 import { storageService } from "@/services/storageService";
@@ -19,6 +19,7 @@ import type { VoiceNote } from "@/types/voiceNote";
 
 type Edit = { kind: "rename" | "delete"; note: VoiceNote };
 
+//The Sort section code
 const sortOptions = [
   {
     label: "Newest first",
@@ -47,7 +48,8 @@ export default function HomeScreen() {
 
   useFocusEffect(useCallback(() => stop, [stop]));
 
-  const term = query.trim().toLocaleLowerCase();
+  const searchText = query.trim();
+  const term = searchText.toLocaleLowerCase();
   const results =
     library?.notes
       .filter((note) => note.name.toLocaleLowerCase().includes(term))
@@ -85,83 +87,109 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen>
-      <View style={local.toolbar}>
-        <SearchBar query={query} onChange={setQuery} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={"Sort voice notes, " + sortOptions[sort].label}
-          accessibilityState={{ expanded: sortOpen }}
-          onPress={() => setSortOpen((open) => !open)}
-          style={({ pressed }) => [local.sortButton, pressed && local.pressed]}
-        >
-          <View style={[local.sortLine, { width: 17 }]} />
-          <View style={[local.sortLine, { width: 12 }]} />
-          <View style={[local.sortLine, { width: 7 }]} />
-        </Pressable>
-      </View>
-      {sortOpen && (
-        <View style={styles.row}>
-          {sortOptions.map((option, index) => (
-            <Action
-              key={option.label}
-              label={option.label}
-              primary={index === sort}
-              onPress={() => {
-                setSort(index);
-                setSortOpen(false);
-              }}
-            />
-          ))}
+    <Screen framed>
+      <Text accessibilityRole="header" style={[styles.title, local.heading]}>
+        Voice Notes
+      </Text>
+      <View style={local.library}>
+        <View style={local.toolbar}>
+          <SearchBar
+            query={query}
+            onChange={(value) => {
+              setQuery(value);
+              setSortOpen(false);
+            }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={"Sort voice notes, " + sortOptions[sort].label}
+            accessibilityState={{ expanded: sortOpen }}
+            onPress={() => setSortOpen((open) => !open)}
+            style={({ pressed }) => [
+              local.sortButton,
+              sortOpen && local.sortOptionActive,
+              pressed && local.pressed,
+            ]}
+          >
+            <View style={[local.sortLine, { width: 17 }]} />
+            <View style={[local.sortLine, { width: 12 }]} />
+            <View style={[local.sortLine, { width: 7 }]} />
+          </Pressable>
         </View>
-      )}
-      {loadError ? (
-        <>
-          <Text accessibilityRole="alert" style={styles.error}>
-            Could not load your voice notes.
-          </Text>
-          <Action label="Retry" onPress={retry} />
-        </>
-      ) : (
-        <FlatList
-          style={local.scroll}
-          data={results}
-          keyExtractor={(note) => note.id}
-          contentContainerStyle={local.list}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={
-            <Text style={styles.muted}>
-              {!library
-                ? "Loading voice notes…"
-                : term
-                  ? "No voice notes match your search."
-                  : "No voice notes yet"}
+        {sortOpen && (
+          <View style={local.dropdown}>
+            {sortOptions.map((option, index) => (
+              <Pressable
+                key={option.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected: index === sort }}
+                onPress={() => {
+                  setSort(index);
+                  setSortOpen(false);
+                }}
+                style={({ pressed }) => [
+                  local.sortOption,
+                  index === sort && local.sortOptionActive,
+                  pressed && local.pressed,
+                ]}
+              >
+                <Text style={local.sortLabel}>{option.label}</Text>
+                {index === sort && <Text style={local.checkmark}>✓</Text>}
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {loadError ? (
+          <>
+            <Text accessibilityRole="alert" style={styles.error}>
+              Could not load your voice notes.
             </Text>
-          }
-          renderItem={({ item }) => (
-            <VoiceNoteCard
-              note={item}
-              playing={activeId === item.id && status.playing}
-              loading={loadingId === item.id}
-              position={activeId === item.id ? status.currentTime : undefined}
-              onPlay={() => {
-                setMessage("");
-                void toggle(item).catch(() =>
-                  setMessage("Could not play this recording."),
-                );
-              }}
-              onRename={() => {
-                setMessage("");
-                setEdit({ kind: "rename", note: item });
-              }}
-              onDelete={() => {
-                setMessage("");
-                setEdit({ kind: "delete", note: item });
-              }}
-            />
-          )}
-        />
-      )}
+            <Action label="Retry" onPress={retry} />
+          </>
+        ) : (
+          <FlatList
+            style={local.scroll}
+            data={results}
+            keyExtractor={(note) => note.id}
+            contentContainerStyle={[
+              local.list,
+              !results.length && local.emptyList,
+            ]}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text style={[styles.muted, local.emptyMessage]}>
+                {!library
+                  ? "Loading voice notes…"
+                  : term
+                    ? `No voice notes found for “${searchText}”.`
+                    : "No voice notes yet"}
+              </Text>
+            }
+            renderItem={({ item }) => (
+              <VoiceNoteCard
+                note={item}
+                playing={activeId === item.id && status.playing}
+                loading={loadingId === item.id}
+                position={activeId === item.id ? status.currentTime : undefined}
+                onPlay={() => {
+                  setMessage("");
+                  void toggle(item).catch(() =>
+                    setMessage("Could not play this recording."),
+                  );
+                }}
+                onRename={() => {
+                  setMessage("");
+                  setEdit({ kind: "rename", note: item });
+                }}
+                onDelete={() => {
+                  setMessage("");
+                  setEdit({ kind: "delete", note: item });
+                }}
+              />
+            )}
+          />
+        )}
+      </View>
       {!edit && message ? (
         <Text accessibilityRole="alert" style={styles.error}>
           {message}
@@ -169,11 +197,14 @@ export default function HomeScreen() {
       ) : null}
       <View style={local.footer}>
         <Action
-          label={library?.draft ? "Finish saving recording" : "+  Add Voice Note"}
+          label={
+            library?.draft ? "Finish saving recording" : "+  Add Voice Note"
+          }
           accessibilityLabel={
             library?.draft ? "Finish saving recording" : "Add Voice Note"
           }
-          primary
+          primary={!!library?.draft}
+          dashed={!library?.draft}
           disabled={!library || loadError || busy}
           onPress={() => {
             stop();
@@ -205,7 +236,33 @@ export default function HomeScreen() {
 }
 
 const local = StyleSheet.create({
-  toolbar: { flexDirection: "row", gap: 10, marginTop: 8 },
+  heading: { fontWeight: "700" },
+  library: { flex: 1, gap: 16 },
+  toolbar: { flexDirection: "row", gap: 10 },
+  dropdown: {
+    position: "absolute",
+    top: 54,
+    right: 0,
+    zIndex: 2,
+    width: 180,
+    padding: 4,
+    ...cardSurface,
+  },
+  sortOption: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: borders.radiusTile,
+    borderWidth: borders.focus,
+    borderColor: "transparent",
+    outlineColor: palette.accent,
+    outlineWidth: borders.focus,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sortOptionActive: { backgroundColor: palette.tint, borderColor: palette.accent },
+  sortLabel: { color: palette.text, fontSize: 15, flexShrink: 1 },
+  checkmark: { color: palette.accent, marginLeft: 8 },
   sortButton: {
     width: 48,
     height: 48,
@@ -213,13 +270,17 @@ const local = StyleSheet.create({
     justifyContent: "center",
     gap: 3,
     backgroundColor: palette.panel,
-    borderWidth: 1,
+    borderWidth: borders.focus,
     borderColor: palette.border,
-    borderRadius: 12,
+    borderRadius: borders.radiusTile,
+    outlineColor: palette.accent,
+    outlineWidth: borders.focus,
   },
-  sortLine: { height: 2, borderRadius: 1, backgroundColor: palette.muted },
-  pressed: { opacity: 0.6 },
+  sortLine: { height: 2, borderRadius: borders.radiusPill, backgroundColor: palette.muted },
+  pressed: { backgroundColor: palette.background, borderColor: palette.accent },
   scroll: { flex: 1 },
   list: { gap: 10, paddingBottom: 12 },
+  emptyList: { flexGrow: 1, justifyContent: "center" },
+  emptyMessage: { textAlign: "center" },
   footer: { marginTop: "auto", alignItems: "center", paddingVertical: 8 },
 });

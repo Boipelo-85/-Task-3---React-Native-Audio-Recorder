@@ -1,23 +1,13 @@
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export const palette = {
-  background: "#F7F9F8",
-  panel: "#FFFFFF",
-  border: "#DDE6E2",
-  text: "#162520",
-  muted: "#53645D",
-  accent: "#116E58",
-  accentText: "#FFFFFF",
-  danger: "#A62935",
-  tint: "#E4F2EC",
-};
+import { borders, cardSurface, displayFont, palette } from "@/constants/theme";
 
-export function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children, framed }: { children: ReactNode; framed?: boolean }) {
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.shell}>{children}</View>
+    <SafeAreaView style={[styles.safe, framed && styles.frameInset]}>
+      <View style={[styles.shell, framed && styles.frame]}>{children}</View>
     </SafeAreaView>
   );
 }
@@ -26,6 +16,7 @@ export function Action({
   label,
   onPress,
   primary,
+  dashed,
   danger,
   disabled,
   accessibilityLabel,
@@ -33,10 +24,13 @@ export function Action({
   label: string;
   onPress: () => void;
   primary?: boolean;
+  dashed?: boolean;
   danger?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
 }) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,16 +38,20 @@ export function Action({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button,
-        primary && styles.primary,
-        (disabled || pressed) && { opacity: 0.55 },
+        dashed ? styles.dashed : primary && styles.primary,
+        pressed && (dashed ? styles.dashedPressed : primary ? styles.primaryPressed : styles.pressed),
+        focused && styles.focused,
+        disabled && styles.disabled,
       ]}
     >
       <Text
         style={[
           styles.buttonText,
-          primary && { color: palette.accentText },
+          primary && !dashed && { color: palette.accentText },
           danger && { color: palette.danger },
         ]}
       >
@@ -63,8 +61,21 @@ export function Action({
   );
 }
 
+export function RecorderInput({ style, onFocus, onBlur, ...props }: TextInputProps) {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <TextInput
+      {...props}
+      style={[recorderStyles.input, style, focused && styles.focused]}
+      onFocus={(event) => { setFocused(true); onFocus?.(event); }}
+      onBlur={(event) => { setFocused(false); onBlur?.(event); }}
+    />
+  );
+}
+
 export const recorderStyles = StyleSheet.create({
-  title: { color: palette.text, fontSize: 34, fontWeight: "800" },
+  title: { color: palette.text, fontSize: 40, fontFamily: displayFont },
   label: { color: palette.text, fontSize: 17, fontWeight: "700" },
   muted: { color: palette.muted, fontSize: 15, lineHeight: 22 },
   error: { color: palette.danger, fontSize: 15, lineHeight: 22 },
@@ -72,8 +83,9 @@ export const recorderStyles = StyleSheet.create({
     backgroundColor: palette.panel,
     color: palette.text,
     borderColor: palette.border,
-    borderWidth: 1,
-    borderRadius: 12,
+    borderWidth: borders.thin,
+    borderRadius: borders.radiusTile,
+    outlineColor: palette.accent,
     paddingHorizontal: 14,
     minHeight: 52,
     fontSize: 16,
@@ -81,14 +93,20 @@ export const recorderStyles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   panel: {
     padding: 16,
-    borderRadius: 16,
-    backgroundColor: palette.panel,
+    ...cardSurface,
     gap: 12,
   },
 });
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.background },
+  frameInset: { padding: 12 },
+  frame: {
+    boxShadow: borders.shadow,
+    borderColor: palette.border,
+    borderWidth: borders.card,
+    borderRadius: borders.radiusFrame,
+  },
   shell: {
     flex: 1,
     width: "100%",
@@ -102,10 +120,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 15,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: borders.radiusTile,
+    borderWidth: borders.thin,
     borderColor: palette.border,
+    backgroundColor: palette.panel,
+    outlineColor: palette.accent,
   },
   primary: { backgroundColor: palette.accent, borderColor: palette.accent },
+  primaryPressed: { backgroundColor: palette.pressedAccent, borderColor: palette.pressedAccent },
+  dashed: { backgroundColor: "transparent", borderStyle: "dashed", borderWidth: borders.card, borderRadius: borders.radiusAdd },
+  dashedPressed: { backgroundColor: palette.panel, borderStyle: "solid", borderColor: palette.accent },
+  pressed: { backgroundColor: palette.tint, borderColor: palette.accent },
+  focused: { outlineColor: palette.accent, outlineStyle: "solid", outlineWidth: borders.focus, outlineOffset: 2 },
+  disabled: { opacity: 0.55 },
   buttonText: { color: palette.text, fontSize: 15, fontWeight: "700" },
 });

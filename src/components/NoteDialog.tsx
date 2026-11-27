@@ -9,8 +9,9 @@ import {
 } from "react-native";
 
 import { recorderStyles } from "./RecorderUI";
+import { palette } from "@/constants/theme";
 
-//Note dialog section . 
+//Note dialog section .
 export function NoteDialog({
   children,
   onClose,
@@ -43,7 +44,7 @@ export function NoteDialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.72)",
+    backgroundColor: palette.scrim,
   },
   center: {
     flexGrow: 1,

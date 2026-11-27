@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { formatDuration } from "@/utils/formatDuration";
 
-import { palette } from "@/constants/theme";
+import { borders, palette } from "@/constants/theme";
 import { recorderStyles as styles } from "./RecorderUI";
 
 //Audio Progress section
@@ -35,8 +35,10 @@ export function AudioProgressBar({
 const local = StyleSheet.create({
   track: {
     height: 5,
-    backgroundColor: palette.border,
-    borderRadius: 3,
+    backgroundColor: palette.tint,
+    borderColor: palette.border,
+    borderWidth: borders.thin,
+    borderRadius: borders.radiusPill,
     overflow: "hidden",
   },
   fill: { height: "100%", backgroundColor: palette.accent },

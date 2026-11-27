@@ -1,11 +1,17 @@
-import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { useState } from "react";
+import { Text, View } from "react-native";
 
-import { NoteDialog } from './NoteDialog';
-import { Action, recorderStyles as styles } from './RecorderUI';
-import { palette } from '@/constants/theme';
+import { palette } from "@/constants/theme";
+import { NoteDialog } from "./NoteDialog";
+import { Action, RecorderInput, recorderStyles as styles } from "./RecorderUI";
 
-export function RenameModal({ name, busy, message, onCancel, onSave }: {
+export function RenameModal({
+  name,
+  busy,
+  message,
+  onCancel,
+  onSave,
+}: {
   name: string;
   busy: boolean;
   message: string;
@@ -17,12 +23,17 @@ export function RenameModal({ name, busy, message, onCancel, onSave }: {
   const disabled = busy || !trimmed;
 
   return (
-    <NoteDialog onClose={() => { if (!busy) onCancel(); }}>
-      <Text accessibilityRole="header" style={styles.label}>Rename voice note</Text>
-      <TextInput
+    <NoteDialog
+      onClose={() => {
+        if (!busy) onCancel();
+      }}
+    >
+      <Text accessibilityRole="header" style={styles.label}>
+        Rename voice note
+      </Text>
+      <RecorderInput
         accessibilityLabel="New voice note name"
         placeholderTextColor={palette.muted}
-        style={styles.input}
         value={value}
         onChangeText={setValue}
         maxLength={100}
@@ -30,12 +41,23 @@ export function RenameModal({ name, busy, message, onCancel, onSave }: {
         autoFocus
         selectTextOnFocus
         returnKeyType="done"
-        onSubmitEditing={() => { if (!disabled) onSave(trimmed); }}
+        onSubmitEditing={() => {
+          if (!disabled) onSave(trimmed);
+        }}
       />
-      {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
+      {message ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {message}
+        </Text>
+      ) : null}
       <View style={styles.row}>
         <Action label="Cancel" disabled={busy} onPress={onCancel} />
-        <Action label="Save name" primary disabled={disabled} onPress={() => onSave(trimmed)} />
+        <Action
+          label="Save name"
+          primary
+          disabled={disabled}
+          onPress={() => onSave(trimmed)}
+        />
       </View>
     </NoteDialog>
   );

@@ -15,3 +15,7 @@
   outline: none;
   box-shadow: none;
 }
+
+:where([role="button"]):focus-visible {
+  outline-style: solid;
+}

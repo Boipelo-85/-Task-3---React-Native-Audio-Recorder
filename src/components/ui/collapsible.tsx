@@ -5,7 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { borders, cardSurface, palette, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Collapsible({ children, title }: PropsWithChildren & { title: string }) {
@@ -17,7 +17,7 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
       <Pressable
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
-        <ThemedView type="backgroundElement" style={styles.button}>
+        <ThemedView type={isOpen ? 'backgroundSelected' : 'backgroundElement'} style={[styles.button, isOpen && styles.selected]}>
           <SymbolView
             name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
             size={14}
@@ -52,13 +52,16 @@ const styles = StyleSheet.create({
   button: {
     width: Spacing.four,
     height: Spacing.four,
-    borderRadius: 12,
+    borderRadius: borders.radiusTile,
+    borderWidth: borders.thin,
+    borderColor: palette.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  selected: { borderWidth: borders.focus, borderColor: palette.accent },
   content: {
+    ...cardSurface,
     marginTop: Spacing.three,
-    borderRadius: Spacing.three,
     marginLeft: Spacing.four,
     padding: Spacing.four,
   },

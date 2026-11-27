@@ -7,6 +7,8 @@ import "@/global.css";
 
 import { Platform } from "react-native";
 
+export const displayFont = "Cormorant Garamond";
+
 export const palette = {
   background: "#F7F9F8",
   panel: "#FFFFFF",
@@ -17,24 +19,40 @@ export const palette = {
   accentText: "#FFFFFF",
   danger: "#A62935",
   tint: "#E4F2EC",
+  tile: "#E4F2EC",
+  pressedAccent: "#0D5746",
+  scrim: "rgba(0, 0, 0, 0.72)",
 };
 
-export const Colors = {
-  light: {
-    text: "#000000",
-    background: "#ffffff",
-    backgroundElement: "#F0F0F3",
-    backgroundSelected: "#E0E1E6",
-    textSecondary: "#60646C",
-  },
-  dark: {
-    text: "#ffffff",
-    background: "#000000",
-    backgroundElement: "#212225",
-    backgroundSelected: "#2E3135",
-    textSecondary: "#B0B4BA",
-  },
+export const borders = {
+  thin: 1,
+  card: 1.5,
+  focus: 2,
+  radiusCard: 18,
+  radiusFrame: 28,
+  radiusTile: 12,
+  radiusAdd: 14,
+  radiusPill: 999,
+  shadow: "0px 2px 6px rgba(22, 37, 32, 0.08)",
 } as const;
+
+export const cardSurface = {
+  backgroundColor: palette.panel,
+  borderColor: palette.border,
+  borderWidth: borders.card,
+  borderRadius: borders.radiusCard,
+  boxShadow: borders.shadow,
+};
+
+const themeColors = {
+  text: palette.text,
+  background: palette.background,
+  backgroundElement: palette.panel,
+  backgroundSelected: palette.tint,
+  textSecondary: palette.muted,
+};
+
+export const Colors = { light: themeColors, dark: themeColors } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

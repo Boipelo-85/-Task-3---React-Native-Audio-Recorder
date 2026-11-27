@@ -1,12 +1,23 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ComponentRef } from "react";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 
 import { formatDate } from "@/utils/formatDate";
 import { formatDuration } from "@/utils/formatDuration";
 
 import { AudioProgressBar } from "./AudioProgressBar";
-import { Action, recorderStyles } from "./RecorderUI";
-import { palette } from "@/constants/theme";
+import { borders, cardSurface, displayFont, palette } from "@/constants/theme";
+
+const menuWidth = 154;
+const menuHeight = 98;
+const menuGap = 4;
 
 export function VoiceNoteCard({
   note,
@@ -25,8 +36,23 @@ export function VoiceNoteCard({
   onRename: () => void;
   onDelete: () => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const trigger = useRef<ComponentRef<typeof Pressable>>(null);
+  const pendingAction = useRef<(() => void) | undefined>(undefined);
+  const [anchor, setAnchor] = useState<{ x: number; y: number; width: number; height: number }>();
+  const { width, height } = useWindowDimensions();
   const playbackLabel = loading ? "Loading" : playing ? "Pause" : "Play";
+
+  function openMenu() {
+    trigger.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({ x, y, width, height });
+    });
+  }
+
+  function selectAction(action: () => void) {
+    if (Platform.OS === "ios") pendingAction.current = action;
+    setAnchor(undefined);
+    if (Platform.OS !== "ios") action();
+  }
 
   return (
     <View style={styles.card}>
@@ -39,7 +65,7 @@ export function VoiceNoteCard({
           onPress={onPlay}
           style={({ pressed }) => [styles.note, pressed && styles.pressed]}
         >
-          <View style={styles.play}>
+          <View style={[styles.play, playing && styles.playSelected]}>
             <Text style={styles.playIcon}>
               {loading ? "…" : playing ? "Ⅱ" : "▶"}
             </Text>
@@ -54,12 +80,14 @@ export function VoiceNoteCard({
           </View>
         </Pressable>
         <Pressable
+          ref={trigger}
           accessibilityRole="button"
           accessibilityLabel={"Actions for " + note.name}
-          accessibilityState={{ expanded: menuOpen }}
-          onPress={() => setMenuOpen((open) => !open)}
+          accessibilityState={{ expanded: !!anchor }}
+          onPress={openMenu}
           style={({ pressed }) => [
             styles.menuButton,
+            !!anchor && styles.pressed,
             pressed && styles.pressed,
           ]}
         >
@@ -69,35 +97,46 @@ export function VoiceNoteCard({
       {position !== undefined && (
         <AudioProgressBar position={position} duration={note.duration} />
       )}
-      {menuOpen && (
-        <View style={recorderStyles.row}>
-          <Action
-            label="Rename"
-            onPress={() => {
-              setMenuOpen(false);
-              onRename();
-            }}
-          />
-          <Action
-            label="Delete"
-            danger
-            onPress={() => {
-              setMenuOpen(false);
-              onDelete();
-            }}
-          />
-        </View>
-      )}
+      <Modal
+        transparent
+        visible={!!anchor}
+        onRequestClose={() => setAnchor(undefined)}
+        onDismiss={() => {
+          const action = pendingAction.current;
+          pendingAction.current = undefined;
+          action?.();
+        }}
+      >
+        {anchor && (
+          <View style={styles.overlay}>
+            <Pressable
+              accessible={false}
+              style={StyleSheet.absoluteFill}
+              onPress={() => setAnchor(undefined)}
+            />
+            <View style={[styles.dropdown, {
+              left: Math.max(8, Math.min(anchor.x + anchor.width - menuWidth, width - menuWidth - 8)),
+              top: anchor.y + anchor.height + menuGap + menuHeight <= height - 8
+                ? anchor.y + anchor.height + menuGap
+                : Math.max(8, anchor.y - menuHeight - menuGap),
+            }]}>
+              <Pressable accessibilityRole="button" onPress={() => selectAction(onRename)} style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]}>
+                <Text style={styles.menuLabel}>Rename</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => selectAction(onDelete)} style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]}>
+                <Text style={[styles.menuLabel, styles.deleteLabel]}>Delete</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: 16,
-    backgroundColor: palette.panel,
+    ...cardSurface,
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: 8,
@@ -106,6 +145,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    backgroundColor: palette.tint,
+    borderTopLeftRadius: borders.radiusCard,
+    borderTopRightRadius: borders.radiusCard,
+    borderBottomWidth: borders.thin,
+    borderColor: palette.border,
   },
   note: {
     flex: 1,
@@ -113,15 +157,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    borderRadius: borders.radiusTile,
+    outlineColor: palette.accent,
+    outlineWidth: borders.focus,
   },
   play: {
     width: 42,
     height: 42,
-    borderRadius: 13,
-    backgroundColor: palette.tint,
+    borderRadius: borders.radiusTile,
+    backgroundColor: palette.tile,
+    borderWidth: borders.thin,
+    borderColor: palette.border,
     alignItems: "center",
     justifyContent: "center",
   },
+  playSelected: { borderWidth: borders.focus, borderColor: palette.accent },
   playIcon: {
     color: palette.accent,
     fontSize: 16,
@@ -133,8 +183,8 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.text,
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 22,
+    fontFamily: displayFont,
   },
   detail: {
     color: palette.muted,
@@ -145,12 +195,28 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: borders.radiusTile,
+    outlineColor: palette.accent,
+    outlineWidth: borders.focus,
   },
   menuIcon: {
     color: palette.muted,
     fontSize: 23,
   },
+  overlay: { flex: 1 },
+  dropdown: {
+    position: "absolute",
+    width: menuWidth,
+    padding: 4,
+    ...cardSurface,
+  },
+  menuItem: {
+    minHeight: 44, justifyContent: "center", paddingHorizontal: 12,
+    borderRadius: borders.radiusTile, outlineColor: palette.accent, outlineWidth: borders.focus,
+  },
+  menuLabel: { color: palette.text, fontSize: 15, fontWeight: "600" },
+  deleteLabel: { color: palette.danger },
   pressed: {
-    opacity: 0.6,
+    backgroundColor: palette.background,
   },
 });

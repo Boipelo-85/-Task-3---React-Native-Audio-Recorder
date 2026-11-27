@@ -18,7 +18,6 @@ export function DeleteDialog({
   onConfirm: () => void;
 }) {
   return (
-
     //what it will return when you delete the Voice Note
     <NoteDialog
       onClose={() => {
