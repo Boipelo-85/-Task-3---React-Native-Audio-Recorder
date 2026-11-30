@@ -1,56 +1,92 @@
-# Welcome to your Expo app 👋
+# React Native Audio Recorder
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A cross-platform voice note app built with Expo and React Native. It lets users record, name, organize, play, rename, and delete voice recordings on Android, iOS, and web.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Record high-quality audio
+- Pause and resume recordings
+- Store recordings and keep a save draft while navigation continues
+- Name voice notes before saving
+- Search voice notes by name
+- Sort by newest, oldest, or name
+- Play, pause, and replay saved recordings
+- Rename or delete recordings
+- Automatic light and dark color scheme support
+- Microphone permission handling and links to device settings
+
+## Tech Stack
+
+- Expo SDK 58
+- React 19 and React Native 0.88
+- Expo Router
+- Expo Audio
+- AsyncStorage
+- TypeScript
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A microphone-capable device or browser
+
+For an Android or iOS build, a configured Expo development environment or a physical device is required.
+
+## Getting Started
+
+1. Clone the repository:
+
+   ```bash
+   git clone <repository-url>
+   cd -Task-3---React-Native-Audio-Recorder
+   ```
+
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+3. Start the Expo development server:
 
    ```bash
-   npx expo start
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+4. Open the app using Expo Go, an Android emulator, an iOS simulator, or press `w` to open the web version.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Available Scripts
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Command                 | Description                       |
+| ----------------------- | --------------------------------- |
+| `npm start`             | Start the Expo development server |
+| `npm run android`       | Start and open the app on Android |
+| `npm run ios`           | Start and open the app on iOS     |
+| `npm run web`           | Start the web app                 |
+| `npm run lint`          | Run Expo ESLint checks            |
+| `npm run reset-project` | Run the project reset script      |
 
-## Get a fresh project
+## Project Structure
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+├── app/              File-based Expo Router screens
+├── components/       Reusable UI and recorder components
+├── constants/        Theme and storage constants
+├── hooks/            Recording, playback, and library hooks
+├── services/         Audio, file, and persistent storage services
+├── types/            Shared TypeScript types
+└── utils/            Formatting and filename helpers
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Recording Permissions
 
-### Other setup steps
+The app requests microphone access before recording. If permission is denied, the recording screen explains the issue and provides a settings action on supported native platforms.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Browser microphone access is subject to browser permission settings and requires a supported secure context.
 
-## Learn more
+## Author
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Name:** Boipelo Harry Motileng
+- **GitHub:** [github.com/boipelo](https://github.com/Boipelo-85)
+- **LinkedIn:** [linkedin.com/in/boipelo](https://www.linkedin.com/in/boipelo-motileng)
